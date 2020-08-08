@@ -1,0 +1,42 @@
+[project]
+name = "control-audio"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.9.18"
+dependencies = [
+    "monkeytype>=23.3.0",
+    "pyqt6>=6.7.1",
+]
+
+[tool.ruff]
+indent-width = 4
+line-length = 99
+target-version = "py39"
+
+[tool.ruff.lint]
+select = [
+    "I",  # Enables all import-sorting rules
+    "F401",  # Module imported but unused
+]
+
+[tool.ruff.format]
+indent-style = "space"
+quote-style = "single"
+
+[tool.mypy]
+allow_redefinition = true
+check_untyped_defs = true
+disallow_untyped_defs = true
+exclude_gitignore = true
+ignore_missing_imports = true
+python_version = "3.9"
+strict = true
+explicit_package_bases = true
+
+[dependency-groups]
+dev = [
+    "aqt==25.2",
+    "mypy>=1.14.1",
+    "ruff>=0.14.7",
+]
