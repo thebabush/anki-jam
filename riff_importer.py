@@ -285,6 +285,9 @@ class RiffImporter:
         if not artist:
             artist = title_root if title_root else 'Unknown'
 
+        # At some point, make this an option
+        speed = 1.0
+
         note['Artist'] = wrap_with_color(artist, color)
         note['Title'] = wrap_with_color(title_root or riff_name, color)
         note['Name'] = wrap_with_color(riff_name, color)
