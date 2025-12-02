@@ -1,4 +1,4 @@
-from typing import Any, Optional
+from typing import TYPE_CHECKING, Any, Optional
 
 import aqt
 import aqt.gui_hooks
@@ -19,6 +19,9 @@ from .riffs_constants import (
     RIFFS_TEMPLATE_NAME,
 )
 from .utils import cast_assert
+
+if TYPE_CHECKING:
+    from aqt.browser.browser import Browser
 
 
 def _float_field_or_default(note: Note, field_name: str, default: float) -> float:
@@ -64,6 +67,7 @@ class AudioControls:
         aqt.gui_hooks.reviewer_did_init.append(self.setup_audio_controls)
         aqt.gui_hooks.card_will_show.append(self.on_card_will_show)
         aqt.gui_hooks.reviewer_will_end.append(self.hide_audio_controls)
+        aqt.gui_hooks.browser_will_show_context_menu.append(self.on_browser_will_show_context_menu)
 
     def _register_menu_actions(self) -> None:
         menu = cast_assert(aqt.mw.form.menuTools.addMenu('Anki Riff'), QMenu)
@@ -85,6 +89,13 @@ class AudioControls:
 
         action = QAction('Import Riffs', aqt.mw)
         action.triggered.connect(self.import_riffs)
+        menu.addAction(action)
+
+    def on_browser_will_show_context_menu(self, browser: 'Browser', menu: QMenu) -> None:
+        action = QAction('Reset riff speed', browser)
+        action.triggered.connect(
+            lambda _checked=False, b=browser: self.reset_speed_for_selection(b)
+        )
         menu.addAction(action)
 
     def ensure_riffs_resources(self) -> None:
@@ -161,6 +172,53 @@ class AudioControls:
         notetype['sortf'] = 0
 
         models.add(notetype)
+
+    def reset_speed_for_selection(self, browser: 'Browser') -> None:
+        mw = aqt.mw
+        if mw is None:
+            print("Can't reset riff speeds, main window is not available")
+            return
+
+        collection = mw.col
+        if collection is None:
+            print("Can't reset riff speeds, collection is not available")
+            return
+
+        note_ids = browser.selected_notes()
+        if not note_ids:
+            self.notify('No notes selected to reset speed')
+            return
+
+        updated = 0
+        skipped = 0
+        for note_id in note_ids:
+            note = collection.get_note(note_id)
+            notetype = note.note_type()
+            if not notetype or notetype.get('name') != RIFFS_NOTETYPE_NAME:
+                skipped += 1
+                continue
+
+            try:
+                note[RIFFS_SPEED_FIELD] = '1.000'
+            except KeyError:
+                skipped += 1
+                continue
+
+            try:
+                collection.update_note(note)
+            except AttributeError:
+                note.flush()
+
+            updated += 1
+
+        if updated:
+            try:
+                browser.model.reset()
+            except AttributeError:
+                browser.mw.reset()
+            self.notify(f'Reset speed to 1.0x for {updated} note(s)')
+        elif skipped:
+            self.notify('No Anki Riffs notes in selection to reset speed')
 
     def set_speed(self, player: Optional[aqt.sound.MpvManager], speed: float) -> None:
         if player is None:
