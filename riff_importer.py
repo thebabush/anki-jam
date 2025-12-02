@@ -302,7 +302,10 @@ class RiffImporter:
         note['duration'] = f'{duration_sec:.3f}'
 
         song_tag = build_song_tag(document.audio_file.path)
+        shift_tag = build_shift_tag(pitch_shift)
+
         note.tags.append(song_tag)
+        note.tags.append(shift_tag)
 
         collection.add_note(note, DeckId(deck_id))
         card_ids = [card.id for card in note.cards()]
@@ -633,6 +636,22 @@ def build_song_tag(audio_path: Path) -> str:
     pieces = collapsed.split()
     slug = '-'.join(part.lower() for part in pieces)
     return f'riff-{slug}' if slug else 'riff'
+
+
+def build_shift_tag(pitch_shift: float) -> str:
+    epsilon = 0.001
+    if pitch_shift > epsilon:
+        direction = 'plus'
+    elif pitch_shift < -epsilon:
+        direction = 'minus'
+    else:
+        return 'riff-shift-0'
+
+    magnitude = f'{abs(pitch_shift):.3f}'.rstrip('0').rstrip('.')
+    if not magnitude:
+        magnitude = '0'
+
+    return f'riff-shift-{direction}-{magnitude}'
 
 
 def build_media_filename(chunk_hash: str) -> str:
