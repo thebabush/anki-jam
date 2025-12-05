@@ -87,7 +87,7 @@ class AudioControls:
         action.triggered.connect(self.stop_audio)
         menu.addAction(action)
 
-        action = QAction('Import Riffs', aqt.mw)
+        action = QAction('Import Loops', aqt.mw)
         action.triggered.connect(self.import_riffs)
         menu.addAction(action)
 
@@ -104,11 +104,11 @@ class AudioControls:
 
     def import_riffs(self) -> None:
         if aqt.mw is None:
-            print("Can't import riffs, main window is not available")
+            print("Can't import loops, main window is not available")
             return
 
         if aqt.mw.col is None:
-            print("Can't import riffs, collection is not available")
+            print("Can't import loops, collection is not available")
             return
 
         self.ensure_riffs_resources()
