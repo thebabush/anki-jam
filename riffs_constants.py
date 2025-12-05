@@ -1,7 +1,7 @@
-RIFFS_DECK_NAME = 'Anki Riffs'
-RIFFS_NOTETYPE_NAME = 'Anki Riffs'
-RIFFS_TEMPLATE_NAME = 'Anki Riff Chunk'
-RIFFS_NOTE_FIELDS = (
+JAM_DECK_NAME = 'Anki Jam'
+JAM_NOTETYPE_NAME = 'Anki Jam'
+JAM_TEMPLATE_NAME = 'Anki Jam Chunk'
+JAM_NOTE_FIELDS = (
     'Artist',
     'Title',
     'Name',
@@ -15,5 +15,5 @@ RIFFS_NOTE_FIELDS = (
     'chunk end',
     'duration',
 )
-RIFFS_PITCH_FIELD = 'pitch-shift'
-RIFFS_SPEED_FIELD = 'speed'
+JAM_PITCH_FIELD = 'pitch-shift'
+JAM_SPEED_FIELD = 'speed'

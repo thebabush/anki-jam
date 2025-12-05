@@ -15,7 +15,7 @@ from aqt.utils import getFile, showWarning, tooltip
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QProgressDialog
 
-from .riffs_constants import RIFFS_DECK_NAME, RIFFS_NOTETYPE_NAME
+from .riffs_constants import JAM_DECK_NAME, JAM_NOTETYPE_NAME
 from .utils import cast_assert
 
 ChunkHash = NewType('ChunkHash', str)
@@ -213,7 +213,7 @@ class RiffImporter:
         if collection is None:
             raise RuntimeError('Collection is not available')
 
-        deck_id_obj = collection.decks.add_normal_deck_with_name(RIFFS_DECK_NAME)
+        deck_id_obj = collection.decks.add_normal_deck_with_name(JAM_DECK_NAME)
         return int(deck_id_obj.id)
 
     def _notetype(self) -> NotetypeDict:
@@ -222,7 +222,7 @@ class RiffImporter:
             raise RuntimeError('Collection is not available')
 
         models = collection.models
-        notetype = cast_assert(models.by_name(RIFFS_NOTETYPE_NAME), NotetypeDict)
+        notetype = cast_assert(models.by_name(JAM_NOTETYPE_NAME), NotetypeDict)
 
         return notetype  # type: ignore[no-any-return]
 
@@ -232,7 +232,7 @@ class RiffImporter:
             return set()
 
         hashes: set[str] = set()
-        for note_id in collection.find_notes(f'note:"{RIFFS_NOTETYPE_NAME}"'):
+        for note_id in collection.find_notes(f'note:"{JAM_NOTETYPE_NAME}"'):
             note = collection.get_note(note_id)
             value = note['hash'].strip()
             if value:
@@ -627,31 +627,31 @@ def export_chunk_with_mpv(
 def build_song_tag(audio_path: Path) -> str:
     stem = audio_path.stem
     if not stem:
-        return 'riff'
+        return 'jam-track'
 
     collapsed = re.sub(r'[^A-Za-z0-9]+', ' ', stem).strip()
     if not collapsed:
-        return 'riff'
+        return 'jam-track'
 
     pieces = collapsed.split()
     slug = '-'.join(part.lower() for part in pieces)
-    return f'riff-{slug}' if slug else 'riff'
+    return f'jam-track-{slug}' if slug else 'jam-track'
 
 
 def build_shift_tag(pitch_shift: float) -> str:
     epsilon = 0.001
     if pitch_shift > epsilon:
-        direction = 'plus'
+        direction = 'up'
     elif pitch_shift < -epsilon:
-        direction = 'minus'
+        direction = 'down'
     else:
-        return 'riff-shift-0'
+        return 'jam-pitch-normal'
 
     magnitude = f'{abs(pitch_shift):.3f}'.rstrip('0').rstrip('.')
     if not magnitude:
         magnitude = '0'
 
-    return f'riff-shift-{direction}-{magnitude}'
+    return f'jam-pitch-{direction}{magnitude}'
 
 
 def build_media_filename(chunk_hash: str) -> str:

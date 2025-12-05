@@ -11,12 +11,12 @@ from PyQt6.QtWidgets import QCheckBox, QHBoxLayout, QLabel, QMenu, QPushButton, 
 
 from .riff_importer import RiffImporter
 from .riffs_constants import (
-    RIFFS_DECK_NAME,
-    RIFFS_NOTE_FIELDS,
-    RIFFS_NOTETYPE_NAME,
-    RIFFS_PITCH_FIELD,
-    RIFFS_SPEED_FIELD,
-    RIFFS_TEMPLATE_NAME,
+    JAM_DECK_NAME,
+    JAM_NOTE_FIELDS,
+    JAM_NOTETYPE_NAME,
+    JAM_PITCH_FIELD,
+    JAM_SPEED_FIELD,
+    JAM_TEMPLATE_NAME,
 )
 from .utils import cast_assert
 
@@ -70,7 +70,7 @@ class AudioControls:
         aqt.gui_hooks.browser_will_show_context_menu.append(self.on_browser_will_show_context_menu)
 
     def _register_menu_actions(self) -> None:
-        menu = cast_assert(aqt.mw.form.menuTools.addMenu('Anki Riff'), QMenu)
+        menu = cast_assert(aqt.mw.form.menuTools.addMenu('Anki Jam'), QMenu)
 
         action = QAction('Decrease audio speed', aqt.mw)
         action.setShortcut('[')
@@ -117,31 +117,31 @@ class AudioControls:
 
     def ensure_riffs_deck_exists(self) -> None:
         if aqt.mw is None:
-            print("Can't ensure Anki Riffs deck exists, main window is not available")
+            print("Can't ensure Anki Jam deck exists, main window is not available")
             return
 
         if aqt.mw.col is None:
-            print("Can't ensure Anki Riffs deck exists, collection is not available")
+            print("Can't ensure Anki Jam deck exists, collection is not available")
             return
 
-        aqt.mw.col.decks.add_normal_deck_with_name(RIFFS_DECK_NAME)
+        aqt.mw.col.decks.add_normal_deck_with_name(JAM_DECK_NAME)
 
     def ensure_riffs_notetype_exists(self) -> None:
         mw = aqt.mw
         if mw is None:
-            print("Can't ensure Anki Riffs note type exists, main window is not available")
+            print("Can't ensure Anki Jam note type exists, main window is not available")
             return
 
         collection = mw.col
         if collection is None:
-            print("Can't ensure Anki Riffs note type exists, collection is not available")
+            print("Can't ensure Anki Jam note type exists, collection is not available")
             return
 
         models = collection.models
-        notetype = models.by_name(RIFFS_NOTETYPE_NAME)
+        notetype = models.by_name(JAM_NOTETYPE_NAME)
         if notetype:
             missing_fields = [
-                field for field in RIFFS_NOTE_FIELDS if field not in models.field_map(notetype)
+                field for field in JAM_NOTE_FIELDS if field not in models.field_map(notetype)
             ]
             if missing_fields:
                 for field in missing_fields:
@@ -149,23 +149,23 @@ class AudioControls:
                 models.update_dict(notetype)
 
             if not notetype.get('tmpls'):
-                template = models.new_template(RIFFS_TEMPLATE_NAME)
+                template = models.new_template(JAM_TEMPLATE_NAME)
                 template['qfmt'] = '{{Artist}} - {{Title}}<br>{{Name}}<br>{{Audio}}'
                 template['afmt'] = '{{FrontSide}}'
                 models.add_template(notetype, template)
                 models.update_dict(notetype)
             else:
-                notetype['tmpls'][0]['name'] = RIFFS_TEMPLATE_NAME
+                notetype['tmpls'][0]['name'] = JAM_TEMPLATE_NAME
                 notetype['tmpls'][0]['qfmt'] = '{{Artist}} - {{Title}}<br>{{Name}}<br>{{Audio}}'
                 notetype['tmpls'][0]['afmt'] = '{{FrontSide}}'
                 models.update_dict(notetype)
             return
 
-        notetype = models.new(RIFFS_NOTETYPE_NAME)
-        for field in RIFFS_NOTE_FIELDS:
+        notetype = models.new(JAM_NOTETYPE_NAME)
+        for field in JAM_NOTE_FIELDS:
             models.add_field(notetype, models.new_field(field))
 
-        template = models.new_template(RIFFS_TEMPLATE_NAME)
+        template = models.new_template(JAM_TEMPLATE_NAME)
         template['qfmt'] = '{{Artist}} - {{Title}}<br>{{Name}}<br>{{Audio}}'
         template['afmt'] = '{{FrontSide}}'
         models.add_template(notetype, template)
@@ -194,12 +194,12 @@ class AudioControls:
         for note_id in note_ids:
             note = collection.get_note(note_id)
             notetype = note.note_type()
-            if not notetype or notetype.get('name') != RIFFS_NOTETYPE_NAME:
+            if not notetype or notetype.get('name') != JAM_NOTETYPE_NAME:
                 skipped += 1
                 continue
 
             try:
-                note[RIFFS_SPEED_FIELD] = '1.000'
+                note[JAM_SPEED_FIELD] = '1.000'
             except KeyError:
                 skipped += 1
                 continue
@@ -218,7 +218,7 @@ class AudioControls:
                 browser.mw.reset()
             self.notify(f'Reset speed to 1.0x for {updated} note(s)')
         elif skipped:
-            self.notify('No Anki Riffs notes in selection to reset speed')
+            self.notify('No Anki Jam notes in selection to reset speed')
 
     def set_speed(self, player: Optional[aqt.sound.MpvManager], speed: float) -> None:
         if player is None:
@@ -295,11 +295,11 @@ class AudioControls:
     def apply_card_audio_settings(self, card: Card) -> None:
         note = card.note()
         notetype = note.note_type()
-        if not notetype or notetype.get('name') != RIFFS_NOTETYPE_NAME:
+        if not notetype or notetype.get('name') != JAM_NOTETYPE_NAME:
             return
 
-        pitch_value = _float_field_or_default(note, RIFFS_PITCH_FIELD, 0.0)
-        speed_value = _float_field_or_default(note, RIFFS_SPEED_FIELD, 1.0)
+        pitch_value = _float_field_or_default(note, JAM_PITCH_FIELD, 0.0)
+        speed_value = _float_field_or_default(note, JAM_SPEED_FIELD, 1.0)
 
         self.pitch_shift = pitch_value
         self.audio_speed = speed_value
