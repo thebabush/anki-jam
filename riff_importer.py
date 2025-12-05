@@ -397,7 +397,12 @@ def parse_audio_file(section: Section) -> AudioFile:
     parts = sound_line.value.split(',')
     if len(parts) < 3:
         raise ValueError('Invalid SoundFileName line in .xsc')
-    path = Path(parts[2])
+
+    raw_path = parts[2]
+    # `\C` is an escape character for `,` in the path
+    raw_path = raw_path.replace(r'\C', ',')
+
+    path = Path(raw_path)
 
     info_parts = info_line.value.split(',')
     if len(info_parts) < 5:
