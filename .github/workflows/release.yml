@@ -15,6 +15,10 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Derive short commit hash
+        id: vars
+        run: echo "short_sha=${GITHUB_SHA::7}" >> $GITHUB_OUTPUT
+
       - name: Build zip bundle
         run: |
           mkdir -p dist/anki_jam
@@ -25,8 +29,8 @@ jobs:
       - name: Create GitHub release
         uses: ncipollo/release-action@v1
         with:
-          tag: auto-${{ github.run_number }}
-          name: Automated build ${{ github.run_number }}
+          tag: auto-${{ steps.vars.outputs.short_sha }}
+          name: anki-jam ${{ steps.vars.outputs.short_sha }}
           commit: ${{ github.sha }}
           artifacts: dist/anki_jam.zip
           artifact_content_type: application/zip
