@@ -29,8 +29,8 @@ jobs:
       - name: Create GitHub release
         uses: ncipollo/release-action@v1
         with:
-          tag: auto-${{ steps.vars.outputs.short_sha }}
-          name: anki-jam ${{ steps.vars.outputs.short_sha }}
+          tag: auto-latest
+          name: anki-jam latest (${{ steps.vars.outputs.short_sha }})
           commit: ${{ github.sha }}
           artifacts: dist/anki_jam.zip
           artifact_content_type: application/zip
