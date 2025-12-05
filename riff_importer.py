@@ -583,11 +583,16 @@ _ANIMAL_WORDS: tuple[str, ...] = (
 
 
 def resolve_mpv_path() -> Path:
-    # TODO: support windows/linux
-    mpvs = list(Path(sys.argv[0]).parent.parent.glob('**/mpv*'))
+    if sys.platform == 'darwin':
+        mpvs = list(Path(sys.argv[0]).parent.parent.glob('**/mpv*'))
+    elif sys.platform.startswith('win'):
+        mpvs = list(Path(sys.argv[0]).parent.glob('**/mpv*.exe'))
+    else:
+        mpvs = list(Path(sys.argv[0]).parent.glob('**/mpv*'))
 
     for candidate in mpvs:
         if candidate.exists():
+            print(f'Found mpv at {candidate}')
             return candidate
 
     raise RuntimeError('Could not locate the mpv binary shipped with Anki')
