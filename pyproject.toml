@@ -4,10 +4,7 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.9.18"
-dependencies = [
-    "monkeytype>=23.3.0",
-    "pyqt6>=6.7.1",
-]
+dependencies = []
 
 [tool.ruff]
 indent-width = 4
@@ -38,5 +35,6 @@ explicit_package_bases = true
 dev = [
     "aqt==25.2",
     "mypy>=1.14.1",
+    "pyqt6>=6.10.0",
     "ruff>=0.14.7",
 ]
